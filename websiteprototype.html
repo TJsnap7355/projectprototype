@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGH Luxury Hotels Prototype</title>
+  <style>
+    :root{
+      --bg:#f4f7fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --border:#d1d5db;
+      --navy:#0f172a; --blue:#1d4ed8; --teal:#0f766e; --gold:#a16207; --red:#b91c1c; --green:#166534; --light:#f8fafc;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+    header{background:var(--navy);color:#fff;padding:18px 24px}
+    header h1{margin:0;font-size:26px;font-weight:700}
+    header p{margin:6px 0 0;color:#cbd5e1;font-size:14px}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .screen{display:none}
+    .screen.active{display:block}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 8px 22px rgba(15,23,42,0.06);margin-bottom:18px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    label{display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:6px}
+    input, select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;margin-bottom:14px;background:#fff}
+    .btn{display:inline-block;padding:10px 15px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-weight:700;text-decoration:none}
+    .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .btn.secondary{background:var(--teal);color:#fff;border-color:var(--teal)}
+    .btn.gold{background:#fff7ed;color:var(--gold);border-color:#fcd34d}
+    .toggle{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+    .toggle button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    h2{margin:0 0 10px}
+    h3{margin:0 0 10px}
+    .subtle{color:var(--muted);font-size:13px;line-height:1.5}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th, td{padding:12px 10px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
+    th{background:var(--light);font-size:13px;color:#374151}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--border)}
+    .ready{background:#f0fdf4;color:var(--green);border-color:#86efac}
+    .clean{background:#eff6ff;color:var(--blue);border-color:#93c5fd}
+    .reserved{background:#fff7ed;color:var(--gold);border-color:#fcd34d}
+    .occupied{background:#fef2f2;color:var(--red);border-color:#fca5a5}
+    .metric{background:#fafafa;border:1px solid var(--border);border-radius:14px;padding:16px}
+    .metric .label{font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:700}
+    .metric .value{font-size:28px;font-weight:700}
+    .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+    @media (max-width: 900px){.grid2,.grid3{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>IGH Luxury Hotels</h1>
+    <p>Prototype demonstration for hotel operations coordination and notification handling.</p>
+  </header>
+
+  <div class="wrap">
+    <section id="screen-login" class="screen active">
+      <div class="card" style="max-width:620px; margin:0 auto;">
+        <h2>Welcome to IGH Luxury Hotels</h2>
+        <p class="subtle">Please login to access hotel functions.</p>
+
+        <div class="toggle">
+          <button id="employeeToggle" class="btn active" onclick="setUserType('employee')">Employee</button>
+          <button id="customerToggle" class="btn" onclick="setUserType('customer')">Customer</button>
+        </div>
+
+        <label>Username</label>
+        <input id="username" value="ThomasJ">
+
+        <label>Password</label>
+        <input id="password" type="password" value="1234">
+
+        <div id="employeeRoleWrap">
+          <label>Employee role</label>
+          <select id="employeeRole">
+            <option value="manager">1 Manager</option>
+            <option value="frontdesk" selected>2 Front Desk</option>
+            <option value="housekeeping">3 Housekeeping</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="subtle">Please select your correct role in the company.</div>
+          <button class="btn primary" onclick="login()">Log In</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-dashboard" class="screen">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 id="dashboardTitle">Front Desk Dashboard</h2>
+            <div id="dashboardSubtitle" class="subtle">Reservation summaries and notification center.</div>
+          </div>
+          <div>
+            <button class="btn secondary" onclick="showScreen('screen-notifications')">Notifications</button>
+            <button class="btn" onclick="showScreen('screen-login')">Log Out</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="frontdeskView" class="role-view">
+        <div class="grid2">
+          <div class="card">
+            <h3>Reservation Summaries</h3>
+            <table>
+              <thead>
+                <tr><th>Reservation</th><th>Guest</th><th>Room</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>RES-20481</td><td>Jordan Lee</td><td>318</td><td><span class="pill reserved">Reserved</span></td></tr>
+                <tr><td>RES-20504</td><td>Maya Patel</td><td>511</td><td><span class="pill clean">To Be Cleaned</span></td></tr>
+                <tr><td>RES-20522</td><td>Alex Brown</td><td>214</td><td><span class="pill ready">Ready</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Notification Center</h3>
+            <table>
+              <thead><tr><th>Time</th><th>Notice</th></tr></thead>
+              <tbody>
+                <tr><td>2:10 PM</td><td>Room 318 delayed due to incomplete cleaning.</td></tr>
+                <tr><td>2:17 PM</td><td>Guest in Room 402 may require reassignment.</td></tr>
+                <tr><td>2:25 PM</td><td>Wedding block updated for Garden Meeting Room.</td></tr>
+              </tbody>
+            </table>
+            <div style="margin-top:12px;">
+              <button class="btn secondary" onclick="showScreen('screen-notifications')">Open Notifications</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="housekeepingView" class="role-view" style="display:none;">
+        <div class="grid2">
+          <div class="card">
+            <h3>Room Cleaning Itinerary</h3>
+            <table>
+              <thead><tr><th>Room</th><th>Priority</th><th>Current Status</th></tr></thead>
+              <tbody>
+                <tr><td>318</td><td>High</td><td><span class="pill clean">To Be Cleaned</span></td></tr>
+                <tr><td>511</td><td>Medium</td><td><span class="pill clean">To Be Cleaned</span></td></tr>
+                <tr><td>214</td><td>Low</td><td><span class="pill ready">Ready</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Notification Center</h3>
+            <table>
+              <thead><tr><th>Time</th><th>Notice</th></tr></thead>
+              <tbody>
+                <tr><td>2:05 PM</td><td>Front desk requested update on Room 318.</td></tr>
+                <tr><td>2:15 PM</td><td>Room 402 marked for guest reassignment review.</td></tr>
+              </tbody>
+            </table>
+            <div style="margin-top:12px;">
+              <button class="btn secondary">Send Update</button>
+              <button class="btn" onclick="showScreen('screen-notifications')">Open Notifications</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="managerView" class="role-view" style="display:none;">
+        <div class="grid3">
+          <div class="metric"><div class="label">Delayed Rooms</div><div class="value">3</div></div>
+          <div class="metric"><div class="label">Pending Cleanings</div><div class="value">5</div></div>
+          <div class="metric"><div class="label">Impacted Guests</div><div class="value">2</div></div>
+        </div>
+
+        <div class="grid2" style="margin-top:18px;">
+          <div class="card">
+            <h3>Front Desk Summary</h3>
+            <table>
+              <thead><tr><th>Reservation</th><th>Guest</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>RES-20481</td><td>Jordan Lee</td><td><span class="pill reserved">Reserved</span></td></tr>
+                <tr><td>RES-20522</td><td>Alex Brown</td><td><span class="pill ready">Ready</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Housekeeping Summary</h3>
+            <table>
+              <thead><tr><th>Room</th><th>Priority</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>318</td><td>High</td><td><span class="pill clean">To Be Cleaned</span></td></tr>
+                <tr><td>402</td><td>High</td><td><span class="pill occupied">Occupied</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Notification Center</h3>
+          <table>
+            <thead><tr><th>Time</th><th>Notice</th></tr></thead>
+            <tbody>
+              <tr><td>2:10 PM</td><td>Customer impacted by delay may require reimbursement.</td></tr>
+              <tr><td>2:19 PM</td><td>Housekeeping reported possible room move for Room 402.</td></tr>
+              <tr><td>2:28 PM</td><td>Guest review submitted after checkout.</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:12px;">
+            <button class="btn secondary">Send Notice</button>
+            <button class="btn" onclick="showScreen('screen-notifications')">Open Notifications</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-notifications" class="screen">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2>Notifications and Room Status View</h2>
+            <div class="subtle">This page is accessed through the notification center from any employee role.</div>
+          </div>
+          <button class="btn primary" onclick="showScreen('screen-dashboard')">Return to Dashboard</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Room Designations</h3>
+        <table>
+          <thead><tr><th>Room</th><th>Designation</th><th>Current Note</th></tr></thead>
+          <tbody>
+            <tr><td>214</td><td><span class="pill ready">Ready</span></td><td>Prepared for guest arrival.</td></tr>
+            <tr><td>318</td><td><span class="pill clean">To Be Cleaned</span></td><td>Housekeeping update pending.</td></tr>
+            <tr><td>402</td><td><span class="pill reserved">Reserved</span></td><td>Held for late arrival reservation.</td></tr>
+            <tr><td>511</td><td><span class="pill occupied">Occupied</span></td><td>Current guest in room until tomorrow.</td></tr>
+            <tr><td>527</td><td><span class="pill ready">Ready</span></td><td>Available for reassignment if needed.</td></tr>
+            <tr><td>603</td><td><span class="pill reserved">Reserved</span></td><td>Event block reservation assigned.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer"></div>
+  </div>
+
+  <script>
+    let currentUserType = 'employee';
+    let currentRole = 'frontdesk';
+
+    function showScreen(id){
+      document.querySelectorAll('.screen').forEach(function(screen){ screen.classList.remove('active'); });
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function setUserType(type){
+      currentUserType = type;
+      const employeeBtn = document.getElementById('employeeToggle');
+      const customerBtn = document.getElementById('customerToggle');
+      const roleWrap = document.getElementById('employeeRoleWrap');
+
+      if(type === 'employee'){
+        employeeBtn.classList.add('active');
+        customerBtn.classList.remove('active');
+        roleWrap.style.display = 'block';
+      } else {
+        customerBtn.classList.add('active');
+        employeeBtn.classList.remove('active');
+        roleWrap.style.display = 'none';
+      }
+    }
+
+    function login(){
+      if(currentUserType === 'customer'){
+        currentRole = 'frontdesk';
+      } else {
+        currentRole = document.getElementById('employeeRole').value;
+      }
+
+      document.getElementById('frontdeskView').style.display = currentRole === 'frontdesk' ? 'block' : 'none';
+      document.getElementById('housekeepingView').style.display = currentRole === 'housekeeping' ? 'block' : 'none';
+      document.getElementById('managerView').style.display = currentRole === 'manager' ? 'block' : 'none';
+
+      let title = 'Front Desk Dashboard';
+      let subtitle = 'Reservation summaries and notification center.';
+
+      if(currentRole === 'housekeeping'){
+        title = 'Housekeeping Dashboard';
+        subtitle = 'Room cleaning itinerary and notification center with a send option.';
+      } else if(currentRole === 'manager'){
+        title = 'Manager Dashboard';
+        subtitle = 'Summarized front desk and housekeeping information with a notification center.';
+      }
+
+      document.getElementById('dashboardTitle').textContent = title;
+      document.getElementById('dashboardSubtitle').textContent = subtitle;
+
+      showScreen('screen-dashboard');
+    }
+  </script>
+</body>
+</html>
+
+
